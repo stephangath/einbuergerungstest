@@ -26,6 +26,7 @@ const EINSTUFUNG_TOTAL = EINSTUFUNG_PER_CAT * CATEGORIES.length;
 const PRUEFUNG_PER_CAT = 10;
 const PRUEFUNG_TOTAL = PRUEFUNG_PER_CAT * CATEGORIES.length;
 const STORAGE_KEY = 'gkt-zh-progress';
+const SESSION_KEY = 'gkt-zh-quiz-session';
 const OPTION_KEYS = ['a', 'b', 'c', 'd'];
 const WEAK_THRESHOLD = 60;
 
@@ -46,8 +47,22 @@ let state = freshState();
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state = { ...freshState(), ...JSON.parse(raw) };
+    if (raw) {
+      state = { ...freshState(), ...JSON.parse(raw) };
+      migrateAnswered();
+    }
   } catch { /* corrupt — start fresh */ }
+}
+
+function migrateAnswered() {
+  const a = state.answered;
+  for (const id of Object.keys(a)) {
+    if (typeof a[id] === 'boolean') {
+      a[id] = a[id]
+        ? { correct: 1, total: 1, streak: 1 }
+        : { correct: 0, total: 1, streak: 0 };
+    }
+  }
 }
 
 function saveState() {
@@ -96,6 +111,109 @@ function pct(n, total) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
+/*  Quiz Session Persistence                                                  */
+/* ═══════════════════════════════════════════════════════════════════════════ */
+
+function onFinishForPrefix(prefix) {
+  switch (prefix) {
+    case 'einstufung': return finishEinstufung;
+    case 'ueben': return finishUeben;
+    case 'pruefung': return finishPruefung;
+    default: return () => {};
+  }
+}
+
+function saveQuizSession() {
+  if (!activeQuiz) { clearQuizSession(); return; }
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      questionIds: activeQuiz.questions.map(q => q.id),
+      index: activeQuiz.index,
+      results: activeQuiz.results,
+      prefix: activeQuiz.prefix,
+      catId: activeQuiz.catId,
+      showFeedback: activeQuiz.showFeedback,
+      answeredKey: activeQuiz._answeredKey ?? null,
+    }));
+  } catch { /* quota exceeded */ }
+}
+
+function clearQuizSession() {
+  try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
+}
+
+function restoreQuizSession() {
+  let raw;
+  try { raw = localStorage.getItem(SESSION_KEY); } catch { return false; }
+  if (!raw) return false;
+
+  try {
+    const data = JSON.parse(raw);
+    const qMap = new Map(questions.map(q => [q.id, q]));
+    const restored = data.questionIds.map(id => qMap.get(id)).filter(Boolean);
+
+    if (restored.length !== data.questionIds.length) {
+      clearQuizSession();
+      return false;
+    }
+
+    activeQuiz = {
+      questions: restored,
+      index: data.index,
+      results: data.results,
+      prefix: data.prefix,
+      catId: data.catId ?? null,
+      showFeedback: data.showFeedback ?? true,
+      onFinish: onFinishForPrefix(data.prefix),
+      _answeredKey: data.answeredKey,
+    };
+    return true;
+  } catch {
+    clearQuizSession();
+    return false;
+  }
+}
+
+function replayAnswerVisuals(selectedKey) {
+  const q = activeQuiz;
+  const question = q.questions[q.index];
+  const prefix = q.prefix;
+  const isCorrect = selectedKey === question.correct;
+
+  const optionsEl = el(`${prefix}-options`);
+  const buttons = optionsEl.querySelectorAll('.option');
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    btn.style.pointerEvents = 'none';
+    const key = btn.querySelector('.option__key').textContent.toLowerCase();
+
+    if (q.showFeedback) {
+      if (key === question.correct) btn.classList.add('option--correct');
+      else if (key === selectedKey && !isCorrect) btn.classList.add('option--wrong');
+    } else {
+      if (key === selectedKey) btn.classList.add('option--selected');
+    }
+  });
+
+  if (q.showFeedback) {
+    const feedbackEl = el(`${prefix}-feedback`);
+    show(feedbackEl);
+    feedbackEl.className = isCorrect ? 'feedback feedback--ok' : 'feedback feedback--err';
+    if (isCorrect) {
+      feedbackEl.innerHTML = '<strong>✓ Richtig!</strong>';
+    } else {
+      const correctText = question.options[question.correct];
+      feedbackEl.innerHTML = `<strong>✗ Falsch.</strong> Richtige Antwort: <strong>${question.correct.toUpperCase()}</strong> — ${correctText}`;
+    }
+  }
+
+  show(`${prefix}-actions`);
+  if (q.index + 1 >= q.questions.length) {
+    el(`${prefix}-next`).textContent = 'Ergebnis anzeigen';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════ */
 /*  Router                                                                    */
 /* ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -136,7 +254,14 @@ function navigate(view) {
 
   if (view === 'start') renderStartProgress();
   if (view === 'lernen') renderLernen();
-  if (view === 'ueben') renderUebenSelect();
+  if (view === 'ueben') {
+    if (activeQuiz && activeQuiz.prefix === 'ueben') {
+      hide('ueben-select');
+      show('ueben-quiz');
+    } else {
+      renderUebenSelect();
+    }
+  }
 }
 
 function hashRoute() {
@@ -171,9 +296,11 @@ function renderStartProgress() {
     html += '</div>';
   }
 
-  const totalAnswered = Object.keys(state.answered).length;
+  const answeredEntries = Object.values(state.answered);
+  const totalAnswered = answeredEntries.length;
   if (totalAnswered > 0) {
-    html += `<p class="text-muted" style="font-size:.9rem">Übungsmodus: ${totalAnswered} / ${questions.length} Fragen beantwortet</p>`;
+    const totalMastered = answeredEntries.filter(r => r.streak >= MASTERY_STREAK).length;
+    html += `<p class="text-muted" style="font-size:.9rem">Übungsmodus: ${totalAnswered} / ${questions.length} Fragen beantwortet · ${totalMastered} gemeistert</p>`;
   }
 
   if (state.pruefungBest !== null) {
@@ -199,9 +326,28 @@ function startQuiz(cfg) {
     catId: cfg.catId ?? null,
     onFinish: cfg.onFinish,
     showFeedback: cfg.showFeedback ?? true,
+    _answeredKey: null,
   };
   CATEGORIES.forEach(c => { activeQuiz.results[c.id] = { correct: 0, total: 0 }; });
+  saveQuizSession();
   renderQuizQuestion();
+}
+
+function uebenQuizScoreTotals(q) {
+  let correct = 0;
+  let answered = 0;
+  CATEGORIES.forEach(c => {
+    correct += q.results[c.id].correct;
+    answered += q.results[c.id].total;
+  });
+  return { correct, answered };
+}
+
+function updateUebenScoreText(q) {
+  const scoreEl = el('ueben-score-text');
+  if (!scoreEl || !q || q.prefix !== 'ueben') return;
+  const { correct, answered } = uebenQuizScoreTotals(q);
+  scoreEl.textContent = `${correct} / ${answered} richtig`;
 }
 
 function renderQuizQuestion() {
@@ -220,6 +366,7 @@ function renderQuizQuestion() {
 
   if (progressText) progressText.textContent = `Frage ${q.index + 1} / ${total}`;
   if (progressFill) progressFill.style.width = `${pct(q.index, total)}%`;
+  if (prefix === 'ueben') updateUebenScoreText(q);
 
   const badge = el(`${prefix}-badge`);
   if (badge) {
@@ -301,6 +448,10 @@ function handleAnswer(selectedKey) {
   if (q.index + 1 >= q.questions.length) {
     el(`${prefix}-next`).textContent = 'Ergebnis anzeigen';
   }
+
+  q._answeredKey = selectedKey;
+  if (prefix === 'ueben') updateUebenScoreText(q);
+  saveQuizSession();
 }
 
 function advanceQuiz() {
@@ -309,8 +460,11 @@ function advanceQuiz() {
   q.index++;
   if (q.index >= q.questions.length) {
     activeQuiz = null;
+    clearQuizSession();
     q.onFinish(q.results);
   } else {
+    q._answeredKey = null;
+    saveQuizSession();
     renderQuizQuestion();
   }
 }
@@ -355,6 +509,7 @@ let activeChapter = null;
 
 function renderLernen() {
   const nav = el('chapter-nav');
+  const scoresWrap = el('lernen-scores');
   nav.innerHTML = '';
 
   const weakChapters = new Set();
@@ -367,13 +522,40 @@ function renderLernen() {
     });
   }
 
+  if (state.einstufung) {
+    scoresWrap.hidden = false;
+    const rows = [];
+    rows.push(
+      '<p class="text-muted" style="margin-bottom:0.75rem">Kapitel zu schwachen Kategorien (unter 60 %) sind hervorgehoben.</p>',
+    );
+    rows.push('<div class="stat-grid">');
+    CATEGORIES.forEach(cat => {
+      const s = state.einstufung[cat.id];
+      if (!s || s.total === 0) return;
+      const p = pct(s.correct, s.total);
+      const ok = p >= WEAK_THRESHOLD;
+      rows.push(
+        `<div class="stat" data-category="${cat.id}">` +
+          `<span class="stat__label">${cat.icon} ${cat.name}</span>` +
+          `<span class="stat__value" style="color: var(--${ok ? 'success' : 'danger'})">${p} %</span>` +
+          `<span class="text-muted" style="font-size:.8rem">${s.correct} / ${s.total}</span>` +
+        `</div>`,
+      );
+    });
+    rows.push('</div>');
+    scoresWrap.innerHTML = rows.join('');
+  } else {
+    scoresWrap.hidden = true;
+    scoresWrap.innerHTML = '';
+  }
+
   learningChapters.forEach(ch => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'chip';
     if (weakChapters.has(ch.id)) btn.classList.add('chip--weak');
     if (activeChapter === ch.id) btn.classList.add('chip--active');
-    btn.textContent = ch.title;
+    btn.textContent = weakChapters.has(ch.id) ? '\u26A0 ' + ch.title : ch.title;
     btn.addEventListener('click', () => selectChapter(ch.id));
     nav.appendChild(btn);
   });
@@ -396,6 +578,24 @@ function selectChapter(chapterId) {
 /*  Übungsmodus                                                               */
 /* ═══════════════════════════════════════════════════════════════════════════ */
 
+const MASTERY_STREAK = 3;
+
+function uebenCategoryStats(catId) {
+  const catQuestions = byCategory(catId);
+  let mastered = 0, review = 0, unseen = 0, correct = 0, answered = 0, attempts = 0;
+  for (const q of catQuestions) {
+    const rec = state.answered[q.id];
+    if (!rec) { unseen++; continue; }
+    const streak = typeof rec.streak === 'number' ? rec.streak : 0;
+    answered++;
+    attempts += rec.total;
+    correct += rec.correct;
+    if (streak >= MASTERY_STREAK) mastered++;
+    else review++;
+  }
+  return { total: catQuestions.length, mastered, review, unseen, correct, answered, attempts };
+}
+
 function renderUebenSelect() {
   show('ueben-select');
   hide('ueben-quiz');
@@ -403,16 +603,41 @@ function renderUebenSelect() {
   CATEGORIES.forEach(cat => {
     const fill = el(`ueben-progress-cat-${cat.id}`);
     if (!fill) return;
-    const catQuestions = byCategory(cat.id);
-    const answeredCount = catQuestions.filter(q => state.answered[q.id] !== undefined).length;
-    fill.style.width = `${pct(answeredCount, catQuestions.length)}%`;
+    const stats = uebenCategoryStats(cat.id);
+    fill.style.width = `${pct(stats.answered, stats.total)}%`;
+
+    const subtitle = el(`ueben-subtitle-cat-${cat.id}`);
+    if (subtitle) {
+      subtitle.textContent =
+        `${stats.mastered} gemeistert · ${stats.review} zu wiederholen · ${stats.unseen} neu`;
+    }
+
+    const scoreLine = el(`ueben-score-cat-${cat.id}`);
+    if (scoreLine) {
+      scoreLine.textContent =
+        stats.attempts > 0 ? `${stats.correct} / ${stats.attempts} richtig` : '';
+    }
   });
 }
 
 function startUebenCategory(catId) {
   const catQuestions = byCategory(catId);
-  const unanswered = catQuestions.filter(q => state.answered[q.id] === undefined);
-  const pool = unanswered.length > 0 ? shuffle(unanswered) : shuffle(catQuestions);
+
+  const unseen = [];
+  const errored = [];
+  const notMastered = [];
+
+  for (const q of catQuestions) {
+    const rec = state.answered[q.id];
+    if (!rec) { unseen.push(q); continue; }
+    const streak = typeof rec.streak === 'number' ? rec.streak : 0;
+    if (streak >= MASTERY_STREAK) continue;
+    if (rec.correct < rec.total) { errored.push(q); continue; }
+    notMastered.push(q);
+  }
+
+  let pool = [...shuffle(unseen), ...shuffle(errored), ...shuffle(notMastered)];
+  if (pool.length === 0) pool = shuffle(catQuestions);
 
   hide('ueben-select');
   show('ueben-quiz');
@@ -431,7 +656,18 @@ function finishUeben(results) {
 }
 
 function recordUebenAnswer(questionId, isCorrect) {
-  state.answered[questionId] = isCorrect;
+  const prev = state.answered[questionId];
+  if (prev) {
+    prev.total++;
+    if (isCorrect) { prev.correct++; prev.streak++; }
+    else { prev.streak = 0; }
+  } else {
+    state.answered[questionId] = {
+      correct: isCorrect ? 1 : 0,
+      total: 1,
+      streak: isCorrect ? 1 : 0,
+    };
+  }
   saveState();
 }
 
@@ -647,6 +883,8 @@ function wireEvents() {
     if (!confirm('Fortschritt wirklich zurücksetzen? Alle gespeicherten Ergebnisse werden gelöscht.')) return;
     state = freshState();
     saveState();
+    clearQuizSession();
+    activeQuiz = null;
     activeChapter = null;
     location.hash = 'start';
     navigate('start');
@@ -662,7 +900,21 @@ function wireEvents() {
 function init() {
   loadState();
   wireEvents();
+
+  const restored = restoreQuizSession();
+  if (restored && activeQuiz) {
+    const view = activeQuiz.prefix === 'ueben' ? 'ueben' : activeQuiz.prefix;
+    location.hash = view;
+  }
+
   hashRoute();
+
+  if (restored && activeQuiz) {
+    renderQuizQuestion();
+    if (activeQuiz._answeredKey) {
+      replayAnswerVisuals(activeQuiz._answeredKey);
+    }
+  }
 }
 
 init();

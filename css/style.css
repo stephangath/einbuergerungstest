@@ -513,6 +513,40 @@ a:hover {
   line-height: 1.45;
 }
 
+.card__subtitle {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-faint);
+  line-height: 1.4;
+  min-height: 0;
+}
+
+.card__subtitle:empty {
+  display: none;
+}
+
+/* Übungsmodus: Kategorie-Karten — Spaced-Repetition-Übersicht */
+#ueben-categories .card__subtitle {
+  margin-top: 0.25rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.card__score {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.card__score:empty {
+  display: none;
+}
+
 /* Modus-Karten mit Kategoriefarbe am Rand */
 .card[data-mode="einstufung"] {
   --cat-color: var(--accent);
@@ -630,6 +664,12 @@ a:hover {
 
 .quiz-progress-text {
   margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.quiz-score-text {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-muted);
@@ -1045,16 +1085,47 @@ a:hover {
 }
 
 .chip--weak {
+  color: color-mix(in srgb, var(--warning) 88%, #1a1208);
+  background: var(--warning-soft);
+  border-color: color-mix(in srgb, var(--warning) 65%, var(--border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--warning) 25%, transparent);
+}
+
+.chip--weak:not(.chip--active) {
   animation: chip-pulse 2s ease-in-out infinite;
+}
+
+.chip--weak:hover {
+  color: color-mix(in srgb, var(--warning) 95%, #fff);
+  background: color-mix(in srgb, var(--warning-soft) 85%, var(--warning) 15%);
+  border-color: var(--warning);
+}
+
+.chip--weak.chip--active {
+  color: var(--text);
+  border-color: var(--cat-color, var(--accent));
+  background: color-mix(in srgb, var(--cat-soft, var(--accent-soft)) 55%, var(--warning-soft));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cat-color, var(--accent)) 28%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--warning) 35%, transparent);
+}
+
+.chip--weak.chip--active:hover {
+  border-color: var(--cat-color, var(--accent));
+  background: color-mix(in srgb, var(--cat-soft, var(--accent-soft)) 45%, var(--warning-soft));
 }
 
 @keyframes chip-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 35%, transparent);
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--warning) 35%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--warning) 25%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--warning) 0%, transparent);
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--warning) 0%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--warning) 35%, transparent);
   }
 }
 

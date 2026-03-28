@@ -87,6 +87,8 @@
         <h2 class="hero__title mt-0">Lernmaterial</h2>
         <p class="text-muted">Wähle ein Kapitel aus. Schwache Bereiche aus dem Einstufungstest sind hervorgehoben.</p>
 
+        <div id="lernen-scores" class="stack" hidden></div>
+
         <nav class="chapter-nav" id="chapter-nav" aria-label="Kapitelauswahl"></nav>
 
         <div class="learning-panel" id="learning-content">
@@ -114,45 +116,55 @@
               <div class="card__icon">🏛️</div>
               <h3 class="card__title">Demokratie und Föderalismus</h3>
               <p class="card__meta">Bund · Kanton · Gemeinde</p>
+              <p class="card__subtitle" id="ueben-subtitle-cat-1"></p>
               <div class="progress-wrap" style="width:100%">
                 <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-1"></div></div>
               </div>
+              <p class="card__score" id="ueben-score-cat-1"></p>
             </button>
 
             <button class="card card--interactive category-palette" data-category="2" type="button" style="--card-delay:.1s">
               <div class="card__icon">🤝</div>
               <h3 class="card__title">Sozialstaat und Zivilgesellschaft</h3>
               <p class="card__meta">Bund · Kanton · Gemeinde</p>
+              <p class="card__subtitle" id="ueben-subtitle-cat-2"></p>
               <div class="progress-wrap" style="width:100%">
                 <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-2"></div></div>
               </div>
+              <p class="card__score" id="ueben-score-cat-2"></p>
             </button>
 
             <button class="card card--interactive category-palette" data-category="3" type="button" style="--card-delay:.15s">
               <div class="card__icon">📜</div>
               <h3 class="card__title">Geschichte</h3>
               <p class="card__meta">Bund · Kanton</p>
+              <p class="card__subtitle" id="ueben-subtitle-cat-3"></p>
               <div class="progress-wrap" style="width:100%">
                 <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-3"></div></div>
               </div>
+              <p class="card__score" id="ueben-score-cat-3"></p>
             </button>
 
             <button class="card card--interactive category-palette" data-category="4" type="button" style="--card-delay:.2s">
               <div class="card__icon">🏔️</div>
               <h3 class="card__title">Geografie</h3>
               <p class="card__meta">Bund · Kanton</p>
+              <p class="card__subtitle" id="ueben-subtitle-cat-4"></p>
               <div class="progress-wrap" style="width:100%">
                 <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-4"></div></div>
               </div>
+              <p class="card__score" id="ueben-score-cat-4"></p>
             </button>
 
             <button class="card card--interactive category-palette" data-category="5" type="button" style="--card-delay:.25s">
               <div class="card__icon">🎭</div>
               <h3 class="card__title">Kultur und Alltagskultur</h3>
               <p class="card__meta">Bund · Kanton</p>
+              <p class="card__subtitle" id="ueben-subtitle-cat-5"></p>
               <div class="progress-wrap" style="width:100%">
                 <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-5"></div></div>
               </div>
+              <p class="card__score" id="ueben-score-cat-5"></p>
             </button>
           </div>
 
@@ -167,6 +179,7 @@
             <div class="quiz-head__top">
               <span class="badge" id="ueben-badge"></span>
               <span class="quiz-progress-text" id="ueben-progress-text"></span>
+              <span class="quiz-score-text" id="ueben-score-text"></span>
             </div>
             <div class="progress-wrap">
               <div class="progress-bar">
