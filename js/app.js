@@ -507,25 +507,8 @@ function renderLernen() {
   const scoresWrap = el('lernen-scores');
   nav.innerHTML = '';
 
-  const weakChapters = new Set();
-  if (state.einstufung) {
-    CATEGORIES.forEach(cat => {
-      const s = state.einstufung[cat.id];
-      if (s && pct(s.correct, s.total) < WEAK_THRESHOLD) {
-        (CATEGORY_CHAPTER_MAP[cat.id] || []).forEach(chId => weakChapters.add(chId));
-      }
-    });
-  }
-
-  if (state.einstufung) {
-    scoresWrap.hidden = false;
-    scoresWrap.innerHTML =
-      '<p class="text-muted" style="margin-bottom:0.75rem">' +
-      'Kapitel sind nach Kategorie gruppiert. Schwache Bereiche (unter 60 %) sind hervorgehoben.</p>';
-  } else {
-    scoresWrap.hidden = true;
-    scoresWrap.innerHTML = '';
-  }
+  scoresWrap.hidden = true;
+  scoresWrap.innerHTML = '';
 
   const chapterMap = new Map(learningChapters.map(ch => [ch.id, ch]));
 
@@ -561,9 +544,8 @@ function renderLernen() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'chip';
-      if (weakChapters.has(ch.id)) btn.classList.add('chip--weak');
       if (activeChapter === ch.id) btn.classList.add('chip--active');
-      btn.textContent = weakChapters.has(ch.id) ? '\u26A0 ' + ch.title : ch.title;
+      btn.textContent = ch.title;
       btn.addEventListener('click', () => selectChapter(ch.id));
       chips.appendChild(btn);
     });
