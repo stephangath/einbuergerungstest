@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grundkenntnistest Kanton Zürich – Lern-App</title>
+  <meta name="description" content="Lern-App zur Vorbereitung auf den kantonalen Grundkenntnistest Kanton Zürich. Einstufungstest, Lernmaterial, Übungen und Prüfungssimulation.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇨🇭</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ═══════════════════ Header ═══════════════════ -->
+    <header class="app-header">
+      <h1 class="app-title"><a href="#start" id="home-link">Grundkenntnistest ZH</a></h1>
+      <button class="btn btn--ghost" id="reset-btn" type="button" hidden>Fortschritt zurücksetzen</button>
+    </header>
+
+    <!-- ═══════════════════ Main ═══════════════════ -->
+    <main class="app-main">
+
+      <!-- ─── VIEW: START ─── -->
+      <section id="view-start" class="view-enter">
+        <div class="hero">
+          <span class="hero__eyebrow">Kanton Zürich</span>
+          <h2 class="hero__title">Grundkenntnistest</h2>
+          <p class="hero__lead">Bereite dich auf den Einbürgerungstest vor – mit Lernmaterial, Übungen und realistischen Prüfungssimulationen.</p>
+        </div>
+
+        <div class="mode-grid">
+          <button class="card card--interactive category-palette" data-mode="einstufung" type="button" style="--card-delay:.05s">
+            <div class="card__icon">📋</div>
+            <h3 class="card__title">Einstufungstest</h3>
+            <p class="card__meta">25 Fragen (5 pro Kategorie) — finde heraus, wo du stehst.</p>
+          </button>
+
+          <button class="card card--interactive category-palette" data-mode="lernen" type="button" style="--card-delay:.1s">
+            <div class="card__icon">📖</div>
+            <h3 class="card__title">Lernmodus</h3>
+            <p class="card__meta">10 Kapitel mit dem gesamten Prüfungsstoff zum Nachlesen.</p>
+          </button>
+
+          <button class="card card--interactive category-palette" data-mode="ueben" type="button" style="--card-delay:.15s">
+            <div class="card__icon">✏️</div>
+            <h3 class="card__title">Übungsmodus</h3>
+            <p class="card__meta">Fragen pro Kategorie beantworten — mit sofortigem Feedback.</p>
+          </button>
+
+          <button class="card card--interactive category-palette" data-mode="pruefung" type="button" style="--card-delay:.2s">
+            <div class="card__icon">🎓</div>
+            <h3 class="card__title">Prüfungssimulation</h3>
+            <p class="card__meta">50 zufällige Fragen — wie bei der echten Prüfung.</p>
+          </button>
+        </div>
+
+        <div id="start-progress" class="stack mt-2" hidden></div>
+      </section>
+
+      <!-- ─── VIEW: EINSTUFUNG ─── -->
+      <section id="view-einstufung" class="view-enter" hidden>
+        <div class="quiz-head">
+          <div class="quiz-head__top">
+            <span class="badge" id="einstufung-badge">Einstufungstest</span>
+            <span class="quiz-progress-text" id="einstufung-progress-text">Frage 1 / 25</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div class="progress-bar__fill" id="einstufung-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="question-text" id="einstufung-question"></p>
+
+        <div class="options" id="einstufung-options" role="group" aria-label="Antwortmöglichkeiten"></div>
+
+        <div id="einstufung-feedback" hidden></div>
+
+        <div class="btn-row" id="einstufung-actions" hidden>
+          <button class="btn btn--primary" id="einstufung-next" type="button">Nächste Frage</button>
+        </div>
+      </section>
+
+      <!-- ─── VIEW: LERNEN ─── -->
+      <section id="view-lernen" class="view-enter" hidden>
+        <h2 class="hero__title mt-0">Lernmaterial</h2>
+        <p class="text-muted">Wähle ein Kapitel aus. Schwache Bereiche aus dem Einstufungstest sind hervorgehoben.</p>
+
+        <nav class="chapter-nav" id="chapter-nav" aria-label="Kapitelauswahl"></nav>
+
+        <div class="learning-panel" id="learning-content">
+          <div class="empty-state">
+            <p>Wähle oben ein Kapitel, um das Lernmaterial zu lesen.</p>
+          </div>
+        </div>
+
+        <div class="btn-row mt-2">
+          <button class="btn btn--secondary" id="lernen-back" type="button">← Zurück</button>
+          <button class="btn btn--primary" id="lernen-to-ueben" type="button">Zum Übungsmodus →</button>
+        </div>
+      </section>
+
+      <!-- ─── VIEW: ÜBEN ─── -->
+      <section id="view-ueben" class="view-enter" hidden>
+
+        <!-- Phase 1: Kategorieauswahl -->
+        <div id="ueben-select">
+          <h2 class="hero__title mt-0">Übungsmodus</h2>
+          <p class="text-muted">Wähle eine Kategorie, um Fragen zu üben.</p>
+
+          <div class="stack" id="ueben-categories">
+            <button class="card card--interactive category-palette" data-category="1" type="button" style="--card-delay:.05s">
+              <div class="card__icon">🏛️</div>
+              <h3 class="card__title">Demokratie und Föderalismus</h3>
+              <p class="card__meta">Bund · Kanton · Gemeinde</p>
+              <div class="progress-wrap" style="width:100%">
+                <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-1"></div></div>
+              </div>
+            </button>
+
+            <button class="card card--interactive category-palette" data-category="2" type="button" style="--card-delay:.1s">
+              <div class="card__icon">🤝</div>
+              <h3 class="card__title">Sozialstaat und Zivilgesellschaft</h3>
+              <p class="card__meta">Bund · Kanton · Gemeinde</p>
+              <div class="progress-wrap" style="width:100%">
+                <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-2"></div></div>
+              </div>
+            </button>
+
+            <button class="card card--interactive category-palette" data-category="3" type="button" style="--card-delay:.15s">
+              <div class="card__icon">📜</div>
+              <h3 class="card__title">Geschichte</h3>
+              <p class="card__meta">Bund · Kanton</p>
+              <div class="progress-wrap" style="width:100%">
+                <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-3"></div></div>
+              </div>
+            </button>
+
+            <button class="card card--interactive category-palette" data-category="4" type="button" style="--card-delay:.2s">
+              <div class="card__icon">🏔️</div>
+              <h3 class="card__title">Geografie</h3>
+              <p class="card__meta">Bund · Kanton</p>
+              <div class="progress-wrap" style="width:100%">
+                <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-4"></div></div>
+              </div>
+            </button>
+
+            <button class="card card--interactive category-palette" data-category="5" type="button" style="--card-delay:.25s">
+              <div class="card__icon">🎭</div>
+              <h3 class="card__title">Kultur und Alltagskultur</h3>
+              <p class="card__meta">Bund · Kanton</p>
+              <div class="progress-wrap" style="width:100%">
+                <div class="progress-bar"><div class="progress-bar__fill" id="ueben-progress-cat-5"></div></div>
+              </div>
+            </button>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn--secondary" id="ueben-select-back" type="button">← Zurück</button>
+          </div>
+        </div>
+
+        <!-- Phase 2: Quiz -->
+        <div id="ueben-quiz" hidden>
+          <div class="quiz-head">
+            <div class="quiz-head__top">
+              <span class="badge" id="ueben-badge"></span>
+              <span class="quiz-progress-text" id="ueben-progress-text"></span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-bar">
+                <div class="progress-bar__fill" id="ueben-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="question-text" id="ueben-question"></p>
+
+          <div class="options" id="ueben-options" role="group" aria-label="Antwortmöglichkeiten"></div>
+
+          <div id="ueben-feedback" hidden></div>
+
+          <div class="btn-row" id="ueben-actions" hidden>
+            <button class="btn btn--primary" id="ueben-next" type="button">Nächste Frage</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── VIEW: PRÜFUNG ─── -->
+      <section id="view-pruefung" class="view-enter" hidden>
+        <div class="quiz-head">
+          <div class="quiz-head__top">
+            <span class="badge badge--5">Prüfungssimulation</span>
+            <span class="quiz-progress-text" id="pruefung-progress-text">Frage 1 / 50</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar progress-bar--striped">
+              <div class="progress-bar__fill" id="pruefung-progress-fill"></div>
+            </div>
+          </div>
+          <div class="progress-multi" id="pruefung-multi-progress">
+            <div class="progress-multi__seg"></div>
+            <div class="progress-multi__seg"></div>
+            <div class="progress-multi__seg"></div>
+            <div class="progress-multi__seg"></div>
+            <div class="progress-multi__seg"></div>
+          </div>
+        </div>
+
+        <p class="question-text" id="pruefung-question"></p>
+
+        <div class="options" id="pruefung-options" role="group" aria-label="Antwortmöglichkeiten"></div>
+
+        <div id="pruefung-feedback" hidden></div>
+
+        <div class="btn-row" id="pruefung-actions" hidden>
+          <button class="btn btn--primary" id="pruefung-next" type="button">Nächste Frage</button>
+        </div>
+      </section>
+
+      <!-- ─── VIEW: ERGEBNIS ─── -->
+      <section id="view-ergebnis" class="view-enter" hidden>
+        <div class="result-panel">
+          <div class="text-center">
+            <h2 class="hero__title mt-0" id="ergebnis-title">Dein Ergebnis</h2>
+
+            <div class="score-ring" id="ergebnis-ring">
+              <svg viewBox="0 0 100 100">
+                <circle class="score-ring__track" cx="50" cy="50" r="45"/>
+                <circle class="score-ring__value" id="ergebnis-ring-value" cx="50" cy="50" r="45"/>
+              </svg>
+              <span class="score-ring__label" id="ergebnis-score">0 %</span>
+            </div>
+
+            <p class="text-muted" id="ergebnis-summary"></p>
+          </div>
+
+          <div class="stat-grid" id="ergebnis-stats"></div>
+
+          <div id="ergebnis-recommendations" hidden>
+            <h3>Empfohlene Kapitel</h3>
+            <nav class="chapter-nav" id="ergebnis-chapters" aria-label="Empfohlene Lernkapitel"></nav>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn--secondary" id="ergebnis-back" type="button">← Zurück zum Start</button>
+          <button class="btn btn--primary" id="ergebnis-retry" type="button" hidden>Nochmal versuchen</button>
+          <button class="btn btn--primary" id="ergebnis-to-lernen" type="button" hidden>Schwache Kapitel lernen →</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ═══════════════════ Footer ═══════════════════ -->
+    <footer class="app-footer">
+      Grundkenntnistest Kanton Zürich · Lern-App
+    </footer>
+
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
