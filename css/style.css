@@ -1129,6 +1129,45 @@ a:hover {
   }
 }
 
+.chapter-group {
+  margin-bottom: 0.25rem;
+}
+
+.chapter-group__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 0.4rem;
+}
+
+.chapter-group__header[data-category="1"] { border-left: 3px solid var(--cat-1); }
+.chapter-group__header[data-category="2"] { border-left: 3px solid var(--cat-2); }
+.chapter-group__header[data-category="3"] { border-left: 3px solid var(--cat-3); }
+.chapter-group__header[data-category="4"] { border-left: 3px solid var(--cat-4); }
+.chapter-group__header[data-category="5"] { border-left: 3px solid var(--cat-5); }
+
+.chapter-group__score {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.chapter-group__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-left: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
 .learning-panel {
   padding: 1.25rem 1.35rem;
   border-radius: var(--radius-lg);

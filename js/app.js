@@ -255,12 +255,7 @@ function navigate(view) {
   if (view === 'start') renderStartProgress();
   if (view === 'lernen') renderLernen();
   if (view === 'ueben') {
-    if (activeQuiz && activeQuiz.prefix === 'ueben') {
-      hide('ueben-select');
-      show('ueben-quiz');
-    } else {
-      renderUebenSelect();
-    }
+    renderUebenSelect();
   }
 }
 
@@ -524,40 +519,57 @@ function renderLernen() {
 
   if (state.einstufung) {
     scoresWrap.hidden = false;
-    const rows = [];
-    rows.push(
-      '<p class="text-muted" style="margin-bottom:0.75rem">Kapitel zu schwachen Kategorien (unter 60 %) sind hervorgehoben.</p>',
-    );
-    rows.push('<div class="stat-grid">');
-    CATEGORIES.forEach(cat => {
-      const s = state.einstufung[cat.id];
-      if (!s || s.total === 0) return;
-      const p = pct(s.correct, s.total);
-      const ok = p >= WEAK_THRESHOLD;
-      rows.push(
-        `<div class="stat" data-category="${cat.id}">` +
-          `<span class="stat__label">${cat.icon} ${cat.name}</span>` +
-          `<span class="stat__value" style="color: var(--${ok ? 'success' : 'danger'})">${p} %</span>` +
-          `<span class="text-muted" style="font-size:.8rem">${s.correct} / ${s.total}</span>` +
-        `</div>`,
-      );
-    });
-    rows.push('</div>');
-    scoresWrap.innerHTML = rows.join('');
+    scoresWrap.innerHTML =
+      '<p class="text-muted" style="margin-bottom:0.75rem">' +
+      'Kapitel sind nach Kategorie gruppiert. Schwache Bereiche (unter 60 %) sind hervorgehoben.</p>';
   } else {
     scoresWrap.hidden = true;
     scoresWrap.innerHTML = '';
   }
 
-  learningChapters.forEach(ch => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'chip';
-    if (weakChapters.has(ch.id)) btn.classList.add('chip--weak');
-    if (activeChapter === ch.id) btn.classList.add('chip--active');
-    btn.textContent = weakChapters.has(ch.id) ? '\u26A0 ' + ch.title : ch.title;
-    btn.addEventListener('click', () => selectChapter(ch.id));
-    nav.appendChild(btn);
+  const chapterMap = new Map(learningChapters.map(ch => [ch.id, ch]));
+
+  CATEGORIES.forEach(cat => {
+    const chapterIds = CATEGORY_CHAPTER_MAP[cat.id] || [];
+    if (chapterIds.length === 0) return;
+
+    const group = document.createElement('div');
+    group.className = 'chapter-group';
+
+    const header = document.createElement('div');
+    header.className = 'chapter-group__header';
+    header.dataset.category = cat.id;
+
+    let label = `${cat.icon} ${cat.name}`;
+    if (state.einstufung) {
+      const s = state.einstufung[cat.id];
+      if (s && s.total > 0) {
+        const p = pct(s.correct, s.total);
+        const ok = p >= WEAK_THRESHOLD;
+        label += ` <span class="chapter-group__score" style="color:var(--${ok ? 'success' : 'danger'})">${p} %</span>`;
+      }
+    }
+    header.innerHTML = label;
+    group.appendChild(header);
+
+    const chips = document.createElement('div');
+    chips.className = 'chapter-group__chips';
+
+    chapterIds.forEach(chId => {
+      const ch = chapterMap.get(chId);
+      if (!ch) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      if (weakChapters.has(ch.id)) btn.classList.add('chip--weak');
+      if (activeChapter === ch.id) btn.classList.add('chip--active');
+      btn.textContent = weakChapters.has(ch.id) ? '\u26A0 ' + ch.title : ch.title;
+      btn.addEventListener('click', () => selectChapter(ch.id));
+      chips.appendChild(btn);
+    });
+
+    group.appendChild(chips);
+    nav.appendChild(group);
   });
 
   if (activeChapter) {
@@ -876,6 +888,14 @@ function wireEvents() {
   el('lernen-back').addEventListener('click', () => { location.hash = 'start'; });
   el('lernen-to-ueben').addEventListener('click', () => { location.hash = 'ueben'; });
   el('ueben-select-back').addEventListener('click', () => { location.hash = 'start'; });
+
+  el('ueben-quiz-back').addEventListener('click', () => {
+    if (activeQuiz && activeQuiz.prefix === 'ueben') {
+      activeQuiz = null;
+      clearQuizSession();
+    }
+    renderUebenSelect();
+  });
   el('ergebnis-back').addEventListener('click', () => { location.hash = 'start'; });
   el('ergebnis-to-lernen').addEventListener('click', () => { location.hash = 'lernen'; });
 
@@ -910,6 +930,10 @@ function init() {
   hashRoute();
 
   if (restored && activeQuiz) {
+    if (activeQuiz.prefix === 'ueben') {
+      hide('ueben-select');
+      show('ueben-quiz');
+    }
     renderQuizQuestion();
     if (activeQuiz._answeredKey) {
       replayAnswerVisuals(activeQuiz._answeredKey);
