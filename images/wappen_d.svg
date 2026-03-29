@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120">
+  <!-- Schwyz: red shield with small white cross in top-left corner -->
+  <path d="M5,5 L95,5 L95,80 Q95,115 50,115 Q5,115 5,80 Z" fill="#d52b1e" stroke="#333" stroke-width="2"/>
+  <rect x="22" y="16" width="12" height="30" fill="#fff" rx="1"/>
+  <rect x="13" y="22" width="30" height="12" fill="#fff" rx="1"/>
+</svg>

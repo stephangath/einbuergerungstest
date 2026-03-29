@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120">
+  <defs>
+    <clipPath id="shield-c">
+      <path d="M5,5 L95,5 L95,80 Q95,115 50,115 Q5,115 5,80 Z"/>
+    </clipPath>
+  </defs>
+  <path d="M5,5 L95,5 L95,80 Q95,115 50,115 Q5,115 5,80 Z" fill="#0051a5" stroke="#333" stroke-width="2"/>
+  <polygon points="5,5 95,5 5,105" fill="#fff" clip-path="url(#shield-c)"/>
+</svg>

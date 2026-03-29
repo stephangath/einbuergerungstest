@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120">
+  <!-- Bern: red shield with black bear on gold diagonal band -->
+  <path d="M5,5 L95,5 L95,80 Q95,115 50,115 Q5,115 5,80 Z" fill="#d52b1e" stroke="#333" stroke-width="2"/>
+  <path d="M5,50 L95,30 L95,55 L5,75 Z" fill="#fc0"/>
+  <!-- Simplified bear silhouette -->
+  <g transform="translate(30,38) scale(0.6)" fill="#000">
+    <ellipse cx="30" cy="30" rx="22" ry="18"/>
+    <circle cx="10" cy="15" r="7"/>
+    <rect x="12" y="40" width="8" height="14" rx="2"/>
+    <rect x="28" y="40" width="8" height="14" rx="2"/>
+    <circle cx="10" cy="15" r="4" fill="#d52b1e"/>
+  </g>
+</svg>

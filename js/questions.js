@@ -767,10 +767,16 @@ export const questions = [
     "subcategory": "Bund",
     "question": "Welche ist die Schweizer Nationalfahne?",
     "options": {
-      "a": "[Bildoption A]",
-      "b": "[Bildoption B]",
-      "c": "[Bildoption C]",
-      "d": "[Bildoption D]"
+      "a": "Flagge A",
+      "b": "Flagge B",
+      "c": "Flagge C",
+      "d": "Flagge D"
+    },
+    "optionImages": {
+      "a": "images/flag_a.svg",
+      "b": "images/flag_b.svg",
+      "c": "images/flag_c.svg",
+      "d": "images/flag_d.svg"
     },
     "correct": "c"
   },
@@ -1537,10 +1543,16 @@ export const questions = [
     "subcategory": "Kanton",
     "question": "Welches ist das Wappen des Kantons Zürich?",
     "options": {
-      "a": "[Bildoption A]",
-      "b": "[Bildoption B]",
-      "c": "[Bildoption C]",
-      "d": "[Bildoption D]"
+      "a": "Wappen A",
+      "b": "Wappen B",
+      "c": "Wappen C",
+      "d": "Wappen D"
+    },
+    "optionImages": {
+      "a": "images/wappen_a.svg",
+      "b": "images/wappen_b.svg",
+      "c": "images/wappen_c.svg",
+      "d": "images/wappen_d.svg"
     },
     "correct": "c"
   },
@@ -3902,6 +3914,7 @@ export const questions = [
     "category": "Geografie",
     "subcategory": "Bund",
     "question": "Wie heisst dieser Berg?",
+    "image": "images/matterhorn.png",
     "options": {
       "a": "Finsteraarhorn",
       "b": "Eiger",
@@ -4043,10 +4056,16 @@ export const questions = [
     "subcategory": "Kanton",
     "question": "Wo liegt der Kanton Zürich?",
     "options": {
-      "a": "[Bildoption A]",
-      "b": "[Bildoption B]",
-      "c": "[Bildoption C]",
-      "d": "[Bildoption D]"
+      "a": "Karte A",
+      "b": "Karte B",
+      "c": "Karte C",
+      "d": "Karte D"
+    },
+    "optionImages": {
+      "a": "images/map_a.png",
+      "b": "images/map_b.png",
+      "c": "images/map_c.png",
+      "d": "images/map_d.png"
     },
     "correct": "b"
   },
@@ -4055,7 +4074,7 @@ export const questions = [
     "categoryId": 4,
     "category": "Geografie",
     "subcategory": "Kanton",
-    "question": "Karten: © BFS, Webseite Statistik Schweiz Geografisch gehört der Kanton Zürich ...",
+    "question": "Geografisch gehört der Kanton Zürich ...",
     "options": {
       "a": "zum Jura.",
       "b": "zur Seenplatte.",

@@ -372,26 +372,47 @@ function renderQuizQuestion() {
 
   if (prefix === 'pruefung') updatePruefungMulti();
 
+  questionEl.innerHTML = '';
   questionEl.textContent = question.question;
+  if (question.image) {
+    const img = document.createElement('img');
+    img.src = question.image;
+    img.alt = question.question;
+    img.className = 'question-image';
+    questionEl.appendChild(img);
+  }
   hide(feedbackEl);
   hide(actionsEl);
 
   const nextBtn = el(`${prefix}-next`);
   if (nextBtn) nextBtn.textContent = 'Nächste Frage';
 
+  const hasOptionImages = !!question.optionImages;
   optionsEl.innerHTML = '';
   optionsEl.classList.add('category-palette');
   optionsEl.dataset.category = catId;
+  if (hasOptionImages) {
+    optionsEl.classList.add('options--images');
+  } else {
+    optionsEl.classList.remove('options--images');
+  }
 
   OPTION_KEYS.forEach((key, i) => {
     if (!question.options[key]) return;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'option';
+    btn.className = 'option' + (hasOptionImages ? ' option--image' : '');
     btn.style.setProperty('--opt-delay', `${i * 0.06}s`);
-    btn.innerHTML = `
-      <span class="option__key">${key.toUpperCase()}</span>
-      <span class="option__label">${question.options[key]}</span>`;
+
+    if (hasOptionImages && question.optionImages[key]) {
+      btn.innerHTML = `
+        <span class="option__key">${key.toUpperCase()}</span>
+        <img class="option__img" src="${question.optionImages[key]}" alt="${question.options[key]}">`;
+    } else {
+      btn.innerHTML = `
+        <span class="option__key">${key.toUpperCase()}</span>
+        <span class="option__label">${question.options[key]}</span>`;
+    }
     btn.addEventListener('click', () => handleAnswer(key));
     optionsEl.appendChild(btn);
   });
